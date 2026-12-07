@@ -276,18 +276,16 @@ pub(crate) fn map_color(color: Option<&String>, otherwise: Color) -> Color {
                 // TODO(jeremy): Should we support more syntaxes than hex string?
                 // hsl(...) ??
                 if candidate.starts_with("#") {
-                    if let Ok(rgb) = colorsys::Rgb::from_hex_str(candidate) {
-                        // Note that the colorsys rgb model clamps the f64 values to no more
-                        // than 255.0 so the below casts are safe.
-                        Color::Rgb(rgb.red() as u8, rgb.green() as u8, rgb.blue() as u8)
+                    if let Ok(rgb) = colorsys::Rgb::from_hex(candidate) {
+                        let [r, g, b] = rgb.to_u8();
+                        Color::Rgb(r, g, b)
                     } else {
                         otherwise
                     }
                 } else if candidate.starts_with("rgb(") {
-                    if let Ok(rgb) = <colorsys::Rgb as std::str::FromStr>::from_str(candidate) {
-                        // Note that the colorsys rgb model clamps the f64 values to no more
-                        // than 255.0 so the below casts are safe.
-                        Color::Rgb(rgb.red() as u8, rgb.green() as u8, rgb.blue() as u8)
+                    if let Ok(rgb) = candidate.parse::<colorsys::Rgb>() {
+                        let [r, g, b] = rgb.to_u8();
+                        Color::Rgb(r, g, b)
                     } else {
                         otherwise
                     }
